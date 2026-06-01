@@ -82,4 +82,29 @@ public class DadosController : Controller
 
         return Ok(usuarios);
     }
+
+    [HttpGet("associaProfessorId")]
+    [Authorize]
+     public async Task<IActionResult> AssociaProfessorId(int userId, int professorId){
+        try
+        {
+            var exist = await _repository.GetDadosPorUserId(userId);
+            var existProf = await _repository.GetProfessorPorId(professorId);
+
+             if (existProf == null)
+                return NotFound("professor não encontrado");
+
+            if (exist == null)
+                return NotFound();
+            exist.ProfessorId = professorId;
+            exist.EditadoEm = DateTime.UtcNow;
+
+            _repository.Update(exist);
+
+             if (await _repository.SaveChangesAsync() == true)
+            {
+                return Ok("professor associado");
+            }   
+
+     }
 }

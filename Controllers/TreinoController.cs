@@ -70,7 +70,39 @@ public class TreinoController : Controller
             return BadRequest("exception 500 : " + ex);
         }
     }
+    [HttpPatch("finalizaTreino")]
+    [Route("{id}")]
+    public async Task<IActionResult> PatchFinalizaTreinos(int id, string observacoes)
+    {
+        try
+        {
+            var exist = await _repository.GetTreinoPorId(id);
+
+            if (exist == null)
+                return NotFound();
+
+            exist.Observacoes = observacoes;
+            exist.Situacao = true;
+            exist.EditadoEm = DateTime.UtcNow;
+
+            _repository.Update(exist);
+
+            if (await _repository.SaveChangesAsync() == true)
+            {
+                return Ok("treino finalizado");
+            }
+
+            return BadRequest("Problema ao se comunicar com o banco");
+        }
+        catch (System.Exception ex)
+        {
+            return BadRequest("exception 500 : " + ex);
+        }
+    }
     
+   
+
+
     [HttpGet]
     public async Task<ActionResult<TreinoResponse>> GetTreino(int page, int size, int alunoId, string month)
     {
